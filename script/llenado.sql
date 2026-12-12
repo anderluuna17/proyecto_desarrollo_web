@@ -91,7 +91,7 @@ INSERT INTO usuario(clave, psswd, tipo) VALUES ('opp026', '123456', 1);
 
 --++++++++++  ALTA DE CLIENTES  +++++++++++++++++
 
-INSERT INTO cliente(clave, nombreUsuario, apellidoP, apellidoM, telefonoF, telefonoC, correoE) VALUES ('opp', 'Oscar', 'p', 'Prieto', '72-8-88-14', '72-5-33-66', 'opp@hotmail.com');
+INSERT INTO cliente(clave, nombreUsuario, apellidoP, apellidoM, telefonoF, telefonoC, correoE) VALUES ('opp026', 'Oscar', 'p', 'Prieto', '72-8-88-14', '72-5-33-66', 'opp@hotmail.com');
 
 --++++++++++  VENTA DE ARTICULOS   +++++++++++++++++
 

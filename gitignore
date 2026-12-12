@@ -1,0 +1,17 @@
+cat <<'EOF' > .gitignore
+# macOS
+.DS_Store
+
+# NetBeans / Ant
+build/
+dist/
+nbproject/private/
+
+# Compilados Java
+*.class
+*.war
+*.ear
+
+# Maven (para el Issue 03)
+target/
+EOF

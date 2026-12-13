@@ -1,17 +1,19 @@
-cat <<'EOF' > .gitignore
-# macOS
-.DS_Store
+# Maven
+target/
 
-# NetBeans / Ant
+# NetBeans / Ant (proyecto original)
 build/
 dist/
 nbproject/private/
 
-# Compilados Java
-*.class
-*.war
-*.ear
+# Restos de ejecución local
+sesiones/
 
-# Maven (para el Issue 03)
-target/
-EOF
+# Compilados
+*.class
+
+# IDEs y sistema
+.idea/
+*.iml
+.vscode/
+.DS_Store

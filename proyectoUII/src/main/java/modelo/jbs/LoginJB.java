@@ -2,18 +2,23 @@ package modelo.jbs;
 
 import modelo.Usuario;
 import java.io.Serializable;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.RequestScoped;
-import javax.faces.context.FacesContext;
-import javax.servlet.http.HttpSession;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+import jakarta.servlet.http.HttpSession;
 import modelo.Cliente;
 
-@ManagedBean(name="oLogin")
+@Named("oLogin")
 @RequestScoped
 public class LoginJB implements Serializable {
     private static final long serialVersionUID = 1L;
     private String cve;
     private String pwd;
+
+    /* Bean de sesión "oIdentificado": CDI entrega un proxy de la sesión actual */
+    @Inject
+    private Identificado identificadoSesion;
 
     public String getCve(){return cve;}
     public void setCve(String value){cve = value;}
@@ -24,25 +29,18 @@ public class LoginJB implements Serializable {
         FacesContext facesContext = FacesContext.getCurrentInstance();
         Usuario oUsu = new Cliente();
         String sRet = "index";
-        Identificado oIdentificado;
 
         oUsu.setClave(cve);
         oUsu.setPsswd(pwd);
         try {
             if(oUsu.buscarCvePwd()) {
-                oIdentificado = new Identificado();
-                oIdentificado.setUsuario(oUsu);
-                HttpSession session = (HttpSession)facesContext.getExternalContext().getSession(false);
-                session.setAttribute("oIdentificado", oIdentificado);
+                identificadoSesion.setUsuario(oUsu);
             } else {
                 oUsu = new Usuario();
                 oUsu.setClave(cve);
                 oUsu.setPsswd(pwd);
                 if (oUsu.buscarCvePwd()){
-                    oIdentificado = new Identificado();
-                    oIdentificado.setUsuario(oUsu);
-                    HttpSession session = (HttpSession)facesContext.getExternalContext().getSession(false);
-                    session.setAttribute("oIdentificado", oIdentificado);
+                    identificadoSesion.setUsuario(oUsu);
                 } else {
                     sRet = "failure";
                 }

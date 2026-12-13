@@ -15,7 +15,7 @@ import java.util.Vector;
  * Autor: Beatriz A. Olivares Zepahua
  * Fecha: Enero 2004
  */
-public final class AccesoDatos {
+public final class AccesoDatos implements AutoCloseable {
 
     private static String sUrl = null;  // sUrl de conexión
     private static String sUsr = null; // Usuario
@@ -35,7 +35,8 @@ public final class AccesoDatos {
 		
         try 
 		{
-            Class.forName ("org.postgresql.Driver").newInstance();
+            // Solo registra el driver (el JDBC 4 lo autoregistra, pero no siempre si va dentro del WAR)
+            Class.forName("org.postgresql.Driver");
             oConexion = DriverManager.getConnection(sUrl, sUsr, sPwd);
         } catch(SQLException e) {
             throw e;
@@ -46,17 +47,19 @@ public final class AccesoDatos {
      * Realiza la desconexión a la base de datos.
      */
     public void desconectar() throws Exception {
-		
-        oConexion.close();
+        close();
     }
 
     /**
-     * Código que se ejecuta cuando este objeto es colectado.
+     * Cierra la conexión si está abierta. Al implementar AutoCloseable permite
+     * try-with-resources y reemplaza a finalize(), deprecado desde Java 9.
      */
     @Override
-    public void finalize() throws Exception{
-        oConexion.close();
-        oConexion = null;
+    public void close() throws SQLException {
+        if (oConexion != null) {
+            oConexion.close();
+            oConexion = null;
+        }
     }
         
     /**
@@ -150,7 +153,7 @@ public final class AccesoDatos {
 
                 switch (rsmd.getColumnType(i)) {
                 case Types.REAL:
-                    vrsettmp.addElement(new Float(rset.getFloat(i)));
+                    vrsettmp.addElement(Float.valueOf(rset.getFloat(i)));
                     break;
                 case Types.CHAR:
                 case Types.VARCHAR:
@@ -158,16 +161,16 @@ public final class AccesoDatos {
                     vrsettmp.addElement(varchar);
                     break;
                 case Types.INTEGER:
-                    vrsettmp.addElement(new Long(rset.getLong(i)));
+                    vrsettmp.addElement(Long.valueOf(rset.getLong(i)));
                     break;
                 case Types.SMALLINT:
-                    vrsettmp.addElement(new Integer(rset.getInt(i)));             
+                    vrsettmp.addElement(Integer.valueOf(rset.getInt(i)));             
                     break;
                 case Types.BIGINT:
                 case Types.NUMERIC:
                 case Types.DECIMAL:
                 case Types.DOUBLE:
-                    vrsettmp.addElement(new Double(rset.getDouble(i)));
+                    vrsettmp.addElement(Double.valueOf(rset.getDouble(i)));
                     break;
                 case Types.DATE:
                 case Types.TIME:

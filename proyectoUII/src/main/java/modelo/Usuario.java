@@ -1,12 +1,14 @@
 package modelo;
 
+import java.io.Serializable;
 import java.util.Vector;
 
-public class Usuario {
+public class Usuario implements Serializable {
+    private static final long serialVersionUID = 1L;
     protected String clave;
     protected String psswd;
     
-    AccesoDatos oAD = null;
+    transient AccesoDatos oAD = null;
     
     public void setClave(String clave) { this.clave = clave; }
     public String getClave() { return this.clave; }
@@ -32,11 +34,10 @@ public class Usuario {
             /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
               supone que ya viene conectado*/
             if (oAD == null){
-                oAD = new AccesoDatos();
-		oAD.conectar();
-		rst = oAD.ejecutarConsulta(sQuery);
-		oAD.desconectar();
-                oAD = null;
+                try (AccesoDatos ad = new AccesoDatos()) {
+                    ad.conectar();
+                    rst = ad.ejecutarConsulta(sQuery);
+                }
             }
             else{
 		rst = oAD.ejecutarConsulta(sQuery);
@@ -66,11 +67,10 @@ public class Usuario {
             /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
               supone que ya viene conectado*/
             if (oAD == null){
-                oAD = new AccesoDatos();
-		oAD.conectar();
-		nRet = oAD.ejecutarComando(sQuery);
-		oAD.desconectar();
-                oAD = null;
+                try (AccesoDatos ad = new AccesoDatos()) {
+                    ad.conectar();
+                    nRet = ad.ejecutarComando(sQuery);
+                }
             }
             else{
 		nRet = oAD.ejecutarComando(sQuery);

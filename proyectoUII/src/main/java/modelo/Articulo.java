@@ -2,9 +2,11 @@ package modelo;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.io.Serializable;
 import java.util.Vector;
 
-public class Articulo {
+public class Articulo implements Serializable {
+    private static final long serialVersionUID = 1L;
     private String clave;
     private String nombre;
     private String marca;
@@ -18,7 +20,7 @@ public class Articulo {
     private String imagen;
     private int bajaLogica = 0;
     
-    AccesoDatos oAD = null;
+    transient AccesoDatos oAD = null;
 
     public String getClave() { return this.clave; }
     public void setClave(String clave) { this.clave = clave; }
@@ -56,18 +58,11 @@ public class Articulo {
                 " requisitosHW, requisitosSW, descripcion, imagen, bajalogica" +
                 " from  articulo where bajalogica=0;";
         
-        if (oAD == null) {
-            oAD = new AccesoDatos();
-            oAD.conectar();
-            rst = oAD.ejecutarConsulta(sQuery);
-            oAD.desconectar();
-            oAD = null;
-        } else {
-            oAD.conectar();
-            rst = oAD.ejecutarConsulta(sQuery);
-            oAD.desconectar();
-            oAD = null;
+        try (AccesoDatos ad = new AccesoDatos()) {
+            ad.conectar();
+            rst = ad.ejecutarConsulta(sQuery);
         }
+        oAD = null;
         if (rst != null) {
             vJug = new Vector<Articulo>();
             for (i = 0; i < rst.size(); i++) {
@@ -112,18 +107,11 @@ public class Articulo {
                     " from  articulo" +
                     " where clave='" + this.clave + "' and bajalogica = 0;";
             
-            if (oAD == null) {
-                oAD = new AccesoDatos();
-                oAD.conectar();
-                rst = oAD.ejecutarConsulta(sQuery);
-                oAD.desconectar();
-                oAD = null;
-            } else {
-                oAD.conectar();
-                rst = oAD.ejecutarConsulta(sQuery);
-                oAD.desconectar();
-                oAD = null;
+            try (AccesoDatos ad = new AccesoDatos()) {
+                ad.conectar();
+                rst = ad.ejecutarConsulta(sQuery);
             }
+            oAD = null;
             if (rst != null && rst.size() == 1) {
                 Vector<Object> vRowTemp = (Vector)rst.elementAt(0);
                 clave = ((String)vRowTemp.elementAt(0));
@@ -174,21 +162,11 @@ public class Articulo {
                     "', '" + this.requisitosSW + "', '" + this.descripcion +
                     "', '" + this.imagen + "', " + 0 + ");";
 
-            /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
-              supone que ya viene conectado*/
-            if (oAD == null){
-                oAD = new AccesoDatos();
-		oAD.conectar();
-		nRet = oAD.ejecutarComando(sQuery);
-		oAD.desconectar();
-                oAD = null;
-            } else {
-		oAD = new AccesoDatos();
-		oAD.conectar();
-		nRet = oAD.ejecutarComando(sQuery);
-		oAD.desconectar();
-                oAD = null;
+            try (AccesoDatos ad = new AccesoDatos()) {
+                ad.conectar();
+                nRet = ad.ejecutarComando(sQuery);
             }
+            oAD = null;
 	}
         return nRet;
     }
@@ -227,20 +205,11 @@ public class Articulo {
                     "', descripcion = '" + this.descripcion + "', imagen = '" + this.imagen +
                     "', bajaLogica = " + this.bajaLogica + " where clave='"+this.clave + "';";
             
-            /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
-              supone que ya viene conectado*/
-            if (oAD == null){
-                oAD = new AccesoDatos();
-		oAD.conectar();
-		nRet = oAD.ejecutarComando(sQuery);
-		oAD.desconectar();
-                oAD = null;
+            try (AccesoDatos ad = new AccesoDatos()) {
+                ad.conectar();
+                nRet = ad.ejecutarComando(sQuery);
             }
-            else{
-                oAD.conectar();
-		nRet = oAD.ejecutarComando(sQuery);
-                oAD.desconectar();
-            }
+            oAD = null;
 	}
         return nRet;
     }
@@ -261,21 +230,11 @@ public class Articulo {
             sQuery = "update articulo " +
                     "set bajaLogica = 1 where clave='"+this.clave + "';";
 
-            /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
-              supone que ya viene conectado*/
-            if (oAD == null){
-                oAD = new AccesoDatos();
-		oAD.conectar();
-		nRet = oAD.ejecutarComando(sQuery);
-		oAD.desconectar();
-                oAD = null;
+            try (AccesoDatos ad = new AccesoDatos()) {
+                ad.conectar();
+                nRet = ad.ejecutarComando(sQuery);
             }
-            else {
-                oAD.conectar();
-		nRet = oAD.ejecutarComando(sQuery);
-                oAD.desconectar();
-                oAD = null;
-            }
+            oAD = null;
 	}
         return nRet;
     }

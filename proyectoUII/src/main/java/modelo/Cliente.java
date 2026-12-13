@@ -10,7 +10,7 @@ public class Cliente extends Usuario {
     private String telefonoC;
     private String correoE;
     
-    AccesoDatos oAD = null;
+    transient AccesoDatos oAD = null;
     
     public String getNombreUsuario() { return this.nombreUsuario; }
     public void setNombreUsuario(String nombreUsuario) { this.nombreUsuario = nombreUsuario; }
@@ -44,11 +44,10 @@ public class Cliente extends Usuario {
             /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
               supone que ya viene conectado*/
             if (oAD == null){
-                oAD = new AccesoDatos();
-		oAD.conectar();
-		rst = oAD.ejecutarConsulta(sQuery);
-		oAD.desconectar();
-                oAD = null;
+                try (AccesoDatos ad = new AccesoDatos()) {
+                    ad.conectar();
+                    rst = ad.ejecutarConsulta(sQuery);
+                }
             }
             else{
 		rst = oAD.ejecutarConsulta(sQuery);
@@ -91,11 +90,10 @@ public class Cliente extends Usuario {
             /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
               supone que ya viene conectado*/
             if (oAD == null){
-                oAD = new AccesoDatos();
-		oAD.conectar();
-		nRet = oAD.ejecutarComando(sQuery);
-		oAD.desconectar();
-                oAD = null;
+                try (AccesoDatos ad = new AccesoDatos()) {
+                    ad.conectar();
+                    nRet = ad.ejecutarComando(sQuery);
+                }
             }
             else{
 		nRet = oAD.ejecutarComando(sQuery);

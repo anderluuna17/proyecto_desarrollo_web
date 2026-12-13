@@ -136,6 +136,7 @@ public class Articulo implements Serializable {
         int nRet = 0;
         String sQuery = "";
         SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd");
+        fmt.setTimeZone(java.util.TimeZone.getTimeZone("America/Mexico_City"));
         
         if(this.imagen == null || this.imagen.equals(""))
             this.imagen = this.clave;
@@ -175,6 +176,7 @@ public class Articulo implements Serializable {
         int nRet = 0;
         String sQuery = "";
         SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd");
+        fmt.setTimeZone(java.util.TimeZone.getTimeZone("America/Mexico_City"));
 
         if (this.clave == null || this.clave.equals("") ||
                 this.nombre == null || this.nombre.equals("") ||
@@ -190,12 +192,6 @@ public class Articulo implements Serializable {
                 (this.bajaLogica < 0 && this.bajaLogica > 1)) {
             throw new Exception("Articulo.insertar: error de programación, faltan datos");
         } else {
-            System.out.println("A: " + this.fechaSalida);
-            java.util.GregorianCalendar gc = new java.util.GregorianCalendar();
-            gc.setTime((java.util.Date)this.fechaSalida);
-            gc.set(java.util.Calendar.DAY_OF_MONTH, gc.get(java.util.Calendar.DAY_OF_MONTH)+1);
-            this.fechaSalida = gc.getTime();
-            System.out.println("D: " + this.fechaSalida);
             
             sQuery = "update articulo" +
                     " set nombre = '" + this.nombre + "', marca = '" + this.marca +

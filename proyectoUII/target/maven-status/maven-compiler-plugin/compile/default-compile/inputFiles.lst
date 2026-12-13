@@ -1,0 +1,14 @@
+/Users/anderluuna/Java/Proyecto_final_oscar/proyectoUII/src/main/java/modelo/AccesoDatos.java
+/Users/anderluuna/Java/Proyecto_final_oscar/proyectoUII/src/main/java/modelo/Articulo.java
+/Users/anderluuna/Java/Proyecto_final_oscar/proyectoUII/src/main/java/modelo/Cliente.java
+/Users/anderluuna/Java/Proyecto_final_oscar/proyectoUII/src/main/java/modelo/Direccion.java
+/Users/anderluuna/Java/Proyecto_final_oscar/proyectoUII/src/main/java/modelo/Usuario.java
+/Users/anderluuna/Java/Proyecto_final_oscar/proyectoUII/src/main/java/modelo/Venta.java
+/Users/anderluuna/Java/Proyecto_final_oscar/proyectoUII/src/main/java/modelo/filtro/FiltroAcceso.java
+/Users/anderluuna/Java/Proyecto_final_oscar/proyectoUII/src/main/java/modelo/jbs/ConsultaArticulos.java
+/Users/anderluuna/Java/Proyecto_final_oscar/proyectoUII/src/main/java/modelo/jbs/EdicionArticulo.java
+/Users/anderluuna/Java/Proyecto_final_oscar/proyectoUII/src/main/java/modelo/jbs/Identificado.java
+/Users/anderluuna/Java/Proyecto_final_oscar/proyectoUII/src/main/java/modelo/jbs/LoginJB.java
+/Users/anderluuna/Java/Proyecto_final_oscar/proyectoUII/src/main/java/modelo/validadores/ValidarFechaSalida.java
+/Users/anderluuna/Java/Proyecto_final_oscar/proyectoUII/src/main/java/modelo/validadores/ValidarUsuarioNombre.java
+/Users/anderluuna/Java/Proyecto_final_oscar/proyectoUII/src/main/java/modelo/validadores/ValidarUsuarioPsswd.java

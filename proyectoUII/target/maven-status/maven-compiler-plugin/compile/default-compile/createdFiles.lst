@@ -1,0 +1,14 @@
+modelo/Cliente.class
+modelo/Venta.class
+modelo/jbs/ConsultaArticulos.class
+modelo/filtro/FiltroAcceso.class
+modelo/validadores/ValidarUsuarioNombre.class
+modelo/Direccion.class
+modelo/Usuario.class
+modelo/jbs/EdicionArticulo.class
+modelo/jbs/Identificado.class
+modelo/validadores/ValidarUsuarioPsswd.class
+modelo/jbs/LoginJB.class
+modelo/Articulo.class
+modelo/validadores/ValidarFechaSalida.class
+modelo/AccesoDatos.class

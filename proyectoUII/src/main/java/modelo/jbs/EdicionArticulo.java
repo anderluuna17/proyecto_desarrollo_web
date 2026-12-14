@@ -59,7 +59,14 @@ public class EdicionArticulo implements Serializable {
         return sRet;
     }
     public String getOpe() { return sOpe; }
-    public void setOpe(String sOpe) { this.sOpe = sOpe; }
+    public void setOpe(String sOpe) {
+        // Cada vez que se elige una operación (Agregar/Modificar/Eliminar) se
+        // descarta el artículo que hubiera quedado en sesión de una edición
+        // anterior no guardada; si no, se muestra el artículo viejo.
+        this.sOpe = sOpe;
+        this.claveArticulo = "";
+        this.oArticulo = new Articulo();
+    }
     public String getClaveArticulo(){ return claveArticulo; }
     public void setClaveArticulo(String pclave) { this.claveArticulo=pclave; }
 }

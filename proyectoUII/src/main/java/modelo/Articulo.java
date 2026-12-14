@@ -56,7 +56,7 @@ public class Articulo implements Serializable {
     
         sQuery = "select clave, nombre, marca, fechaSalida, tipo, precio, existencia," +
                 " requisitosHW, requisitosSW, descripcion, imagen, bajalogica" +
-                " from  articulo where bajalogica=0;";
+                " from  articulo where bajalogica=0";
         
         try (AccesoDatos ad = new AccesoDatos()) {
             ad.conectar();
@@ -105,11 +105,11 @@ public class Articulo implements Serializable {
 	else {
             sQuery = "select clave, nombre, marca, fechaSalida, tipo, precio, existencia, requisitosHW, requisitosSW, descripcion, imagen, bajalogica" +
                     " from  articulo" +
-                    " where clave='" + this.clave + "' and bajalogica = 0;";
+                    " where clave = ? and bajalogica = 0";
             
             try (AccesoDatos ad = new AccesoDatos()) {
                 ad.conectar();
-                rst = ad.ejecutarConsulta(sQuery);
+                rst = ad.ejecutarConsulta(sQuery, this.clave);
             }
             oAD = null;
             if (rst != null && rst.size() == 1) {
@@ -155,17 +155,15 @@ public class Articulo implements Serializable {
             throw new Exception("Articulo.insertar: error de programación, faltan datos");
 	} else {
             sQuery = "insert into articulo(clave, nombre, marca, fechasalida, tipo, precio, existencia, requisitosHW, requisitosSW, descripcion, imagen, bajaLogica)"
-                    + " values (" +
-                    "'" + this.clave + "', '" + this.nombre +
-                    "', '" + this.marca + "', '" + fmt.format(this.fechaSalida) +
-                    "', '" + this.tipo + "', " + this.precio +
-                    ", " + this.existencia + ", '" + this.requisitosHW +
-                    "', '" + this.requisitosSW + "', '" + this.descripcion +
-                    "', '" + this.imagen + "', " + 0 + ");";
+                    + " values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)";
+            Object[] params = { this.clave, this.nombre, this.marca,
+                    java.sql.Date.valueOf(fmt.format(this.fechaSalida)),
+                    this.tipo, this.precio, this.existencia, this.requisitosHW,
+                    this.requisitosSW, this.descripcion, this.imagen };
 
             try (AccesoDatos ad = new AccesoDatos()) {
                 ad.conectar();
-                nRet = ad.ejecutarComando(sQuery);
+                nRet = ad.ejecutarComando(sQuery, params);
             }
             oAD = null;
 	}
@@ -184,7 +182,7 @@ public class Articulo implements Serializable {
                 this.fechaSalida == null ||
                 this.tipo == null || this.tipo.equals("") ||
                 this.precio == 0 ||
-                this.existencia == 0 ||
+                this.existencia < 0 ||
                 this.requisitosHW == null || this.requisitosHW.equals("") ||
                 this.requisitosSW == null || this.requisitosSW.equals("") ||
                 this.descripcion == null || this.descripcion.equals("") ||
@@ -193,17 +191,18 @@ public class Articulo implements Serializable {
             throw new Exception("Articulo.insertar: error de programación, faltan datos");
         } else {
             
-            sQuery = "update articulo" +
-                    " set nombre = '" + this.nombre + "', marca = '" + this.marca +
-                    "', fechasalida = '" + fmt.format(this.fechaSalida) + "', tipo = '" + this.tipo +
-                    "', precio = '" + this.precio + "', existencia = '" + this.existencia +
-                    "', requisitosHW = '" + this.requisitosHW + "', requisitosSW = '" + this.requisitosSW +
-                    "', descripcion = '" + this.descripcion + "', imagen = '" + this.imagen +
-                    "', bajaLogica = " + this.bajaLogica + " where clave='"+this.clave + "';";
+            sQuery = "update articulo set nombre = ?, marca = ?, fechasalida = ?, tipo = ?," +
+                    " precio = ?, existencia = ?, requisitosHW = ?, requisitosSW = ?," +
+                    " descripcion = ?, imagen = ?, bajaLogica = ? where clave = ?";
+            Object[] params = { this.nombre, this.marca,
+                    java.sql.Date.valueOf(fmt.format(this.fechaSalida)),
+                    this.tipo, this.precio, this.existencia, this.requisitosHW,
+                    this.requisitosSW, this.descripcion, this.imagen,
+                    this.bajaLogica, this.clave };
             
             try (AccesoDatos ad = new AccesoDatos()) {
                 ad.conectar();
-                nRet = ad.ejecutarComando(sQuery);
+                nRet = ad.ejecutarComando(sQuery, params);
             }
             oAD = null;
 	}
@@ -223,12 +222,11 @@ public class Articulo implements Serializable {
             throw new Exception("Articulo.eliminar: error de programación, faltan datos");
 	}
 	else {
-            sQuery = "update articulo " +
-                    "set bajaLogica = 1 where clave='"+this.clave + "';";
+            sQuery = "update articulo set bajaLogica = 1 where clave = ?";
 
             try (AccesoDatos ad = new AccesoDatos()) {
                 ad.conectar();
-                nRet = ad.ejecutarComando(sQuery);
+                nRet = ad.ejecutarComando(sQuery, this.clave);
             }
             oAD = null;
 	}

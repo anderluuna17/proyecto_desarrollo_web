@@ -37,20 +37,18 @@ public class Cliente extends Usuario {
 	else {
             sQuery = "select clave, psswd, nombreUsuario, apellidoP, apellidoM, telefonoF, telefonoC, correoE" +
                     " from cliente natural join usuario" +
-                    " where clave='" + this.clave +
-                    "' and psswd='" + this.psswd +
-                    "' and tipo=1;";
+                    " where clave = ? and psswd = ? and tipo = 1";
 
             /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
               supone que ya viene conectado*/
             if (oAD == null){
                 try (AccesoDatos ad = new AccesoDatos()) {
                     ad.conectar();
-                    rst = ad.ejecutarConsulta(sQuery);
+                    rst = ad.ejecutarConsulta(sQuery, this.clave, this.psswd);
                 }
             }
             else{
-		rst = oAD.ejecutarConsulta(sQuery);
+		rst = oAD.ejecutarConsulta(sQuery, this.clave, this.psswd);
             }
             if (rst != null && rst.size() == 1) {
                 Vector<Object> vRowTemp = (Vector)rst.elementAt(0);
@@ -70,33 +68,34 @@ public class Cliente extends Usuario {
     
     public int insertar() throws Exception {
         int nRet = 0;
-        String sQuery = "";
         
         if (this.clave == null || this.clave.equals("") ||
             this.psswd == null || this.psswd.equals("")) {
             throw new Exception("Cliente.insertar: error de programación, faltan datos");
 	} else {
             nRet = 0;
-            sQuery = "begin;"
-                    + "insert into usuario (clave, psswd, tipo)" +
-                    " values ('" + this.clave + "', '" + this.psswd + "', tipo=1);"
-                    + "insert into cliente(clave, nombreUsuario, apellidoP, apellidoM, telefonoF, telefonoC, correoE)"
-                    + " values ('" + this.clave + "', '" + this.nombreUsuario +
-                    "', '" + this.apellidoP + "', '" + this.apellidoM +
-                    "', '" + this.telefonoF + "', '" + this.telefonoC +
-                    "', '" + this.correoE + "', 1);"
-                    + "commit;";
+            // Las dos altas van en una sola transacción (usuario y cliente)
+            String[] sqls = {
+                "insert into usuario (clave, psswd, tipo) values (?, ?, 1)",
+                "insert into cliente(clave, nombreUsuario, apellidoP, apellidoM, telefonoF, telefonoC, correoE)"
+                    + " values (?, ?, ?, ?, ?, ?, ?)"
+            };
+            Object[][] params = {
+                { this.clave, this.psswd },
+                { this.clave, this.nombreUsuario, this.apellidoP, this.apellidoM,
+                  this.telefonoF, this.telefonoC, this.correoE }
+            };
 
             /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
               supone que ya viene conectado*/
             if (oAD == null){
                 try (AccesoDatos ad = new AccesoDatos()) {
                     ad.conectar();
-                    nRet = ad.ejecutarComando(sQuery);
+                    nRet = ad.ejecutarTransaccion(sqls, params);
                 }
             }
             else{
-		nRet = oAD.ejecutarComando(sQuery);
+		nRet = oAD.ejecutarTransaccion(sqls, params);
             }
 	}
         return nRet;

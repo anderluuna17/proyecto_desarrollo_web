@@ -4,8 +4,8 @@ import java.sql.Date;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.sql.Types;
 import java.util.Vector;
 
@@ -63,79 +63,67 @@ public final class AccesoDatos implements AutoCloseable {
     }
         
     /**
-     * Realiza una consulta a la base de datos y retorna un vector de resultados.
+     * Realiza una consulta parametrizada y retorna un vector de resultados.
+     * El SQL solo debe contener marcadores ? ; los valores se pasan en params
+     * y nunca se concatenan al texto de la consulta.
      */
-    public synchronized Vector ejecutarConsulta(String psQuery) throws Exception {
-        
-        Statement stmt = null;
-        ResultSet rset = null;
-        Vector vrset = null;
-        ResultSetMetaData rsmd = null;
-        int nNumCols = 0;
-        try {
-            stmt = oConexion.createStatement();
-            rset = stmt.executeQuery (psQuery);
-            rsmd = rset.getMetaData();
-            nNumCols = rsmd.getColumnCount();
-            vrset = convierteAVector(rset, rsmd, nNumCols);
-        } finally {
-        	if(rset != null){
-	            rset.close();
-	            stmt.close(); 
-	         }
-            rset = null;
-            stmt = null;
+    public synchronized Vector ejecutarConsulta(String psQuery, Object... params) throws Exception {
+        try (PreparedStatement ps = oConexion.prepareStatement(psQuery)) {
+            asignarParametros(ps, params);
+            try (ResultSet rset = ps.executeQuery()) {
+                ResultSetMetaData rsmd = rset.getMetaData();
+                return convierteAVector(rset, rsmd, rsmd.getColumnCount());
+            }
         }
-        return vrset;
     }
-         
-    /**
-     * Realiza una petición de modificación de datos, retornando
-     * un int con el número de registros afectados.
-     */
-    public synchronized int ejecutarComando(String psStatement) 
-            throws Exception {
- 		
-        int ret = 0;
-        Vector vTransaction = new Vector();
-        
-        vTransaction.addElement(psStatement);
-        ret = ejecutarComando(vTransaction);
- 
-        return ret;     
-    }
-        
-    /**
-     * Realiza una serie de peticiones de modificación de datos, retornando
-     * un int con el número de registros afectados.
-     * Estas peticiones son ejecutadas todas en una transacción.
-     */
-    public synchronized int ejecutarComando(Vector pvStatement) 
-            throws Exception {
 
-        int ret = 0, i=0;
-        Statement stmt = null;
-        String temp = "";
-        
+    /**
+     * Realiza una modificación de datos parametrizada, retornando
+     * el número de registros afectados.
+     */
+    public synchronized int ejecutarComando(String psStatement, Object... params) throws Exception {
+        return ejecutarTransaccion(new String[] { psStatement }, new Object[][] { params });
+    }
+
+    /**
+     * Ejecuta varias modificaciones parametrizadas en una sola transacción:
+     * si una falla, se deshacen todas. psStatements[i] usa los valores pparams[i].
+     * Retorna el número total de registros afectados.
+     */
+    public synchronized int ejecutarTransaccion(String[] psStatements, Object[][] pparams)
+            throws Exception {
+        int ret = 0;
         try {
-            oConexion.setAutoCommit(false); 
-            stmt = oConexion.createStatement();
-            for (i=0; i < pvStatement.size(); i++) {
-                temp = (String)pvStatement.elementAt(i);
-                ret += stmt.executeUpdate(temp);
+            oConexion.setAutoCommit(false);
+            for (int i = 0; i < psStatements.length; i++) {
+                try (PreparedStatement ps = oConexion.prepareStatement(psStatements[i])) {
+                    asignarParametros(ps, pparams[i]);
+                    ret += ps.executeUpdate();
+                }
             }
             oConexion.commit();
-        } catch(SQLException e) {
+        } catch (SQLException e) {
             oConexion.rollback();
             throw e;
-        } finally {
-            stmt.close();
-            stmt = null;
         }
- 
         return ret;
     }
-        
+
+    /** Asigna los valores a los marcadores ? de la sentencia. */
+    private void asignarParametros(PreparedStatement ps, Object[] params) throws SQLException {
+        if (params == null) {
+            return;
+        }
+        for (int i = 0; i < params.length; i++) {
+            Object p = params[i];
+            if (p instanceof java.sql.Date) {
+                ps.setDate(i + 1, (java.sql.Date) p);
+            } else {
+                ps.setObject(i + 1, p);
+            }
+        }
+    }
+
     /**
      * Recorre un result set y entrega el vector resultante.
      */

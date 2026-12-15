@@ -1,46 +1,42 @@
 package modelo;
 
 import java.sql.Date;
-import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.util.Vector;
+import javax.naming.InitialContext;
+import javax.sql.DataSource;
 
 /**
  * Clase que realiza el acceso a la base de datos.
- * Driver, sUrl, sUsr, sPwd están fijos, pero deben leerse de un archivo encriptado
+ * La URL, el usuario y la contraseña ya no están en el código: se configuran
+ * en el servidor de aplicaciones como un pool de conexiones JDBC con nombre
+ * JNDI "jdbc/tiendasw" (ver script/configurar_glassfish.sh).
  * Autor: Beatriz A. Olivares Zepahua
  * Fecha: Enero 2004
  */
 public final class AccesoDatos implements AutoCloseable {
 
-    private static String sUrl = null;  // sUrl de conexión
-    private static String sUsr = null; // Usuario
-    private static String sPwd = null;  // Contraseña
+    /** Nombre JNDI del DataSource configurado en GlassFish. */
+    private static final String JNDI_DATASOURCE = "jdbc/tiendasw";
+
+    private static volatile DataSource dataSource;  // se busca una sola vez
     private java.sql.Connection oConexion;  // La conexión
-    
-   public AccesoDatos() throws Exception {
-        sUrl = "jdbc:postgresql://localhost/tiendasw";
-        sUsr = "usrtiendasw";
-        sPwd = "usrtiendasw";
+
+    public AccesoDatos() throws Exception {
     }
 
     /**
-     * Realiza la conexión a la base de datos.
+     * Obtiene una conexión del pool del servidor.
      */
     public void conectar() throws Exception {
-		
-        try 
-		{
-            // Solo registra el driver (el JDBC 4 lo autoregistra, pero no siempre si va dentro del WAR)
-            Class.forName("org.postgresql.Driver");
-            oConexion = DriverManager.getConnection(sUrl, sUsr, sPwd);
-        } catch(SQLException e) {
-            throw e;
+        if (dataSource == null) {
+            dataSource = (DataSource) new InitialContext().lookup(JNDI_DATASOURCE);
         }
+        oConexion = dataSource.getConnection();
     }
 
     /**
@@ -51,8 +47,8 @@ public final class AccesoDatos implements AutoCloseable {
     }
 
     /**
-     * Cierra la conexión si está abierta. Al implementar AutoCloseable permite
-     * try-with-resources y reemplaza a finalize(), deprecado desde Java 9.
+     * Devuelve la conexión al pool si está abierta. Al implementar AutoCloseable
+     * permite try-with-resources y reemplaza a finalize(), deprecado desde Java 9.
      */
     @Override
     public void close() throws SQLException {
@@ -105,6 +101,8 @@ public final class AccesoDatos implements AutoCloseable {
         } catch (SQLException e) {
             oConexion.rollback();
             throw e;
+        } finally {
+            oConexion.setAutoCommit(true);  // la conexión vuelve limpia al pool
         }
         return ret;
     }
@@ -183,9 +181,6 @@ public final class AccesoDatos implements AutoCloseable {
     public String toString() {
         StringBuffer s = new StringBuffer();
         s.append("Class = DataAccess \n");
-        s.append("    static sUrl  = " + sUrl + "\n");
-        s.append("    static sUsr = " + sUsr + "\n");
-        s.append("    static sPwd  = " + sPwd + "\n");
         s.append("    oConexion = " + oConexion + "\n");
         return s.toString();
     }

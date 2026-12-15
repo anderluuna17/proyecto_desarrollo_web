@@ -8,50 +8,69 @@
         <ui:define name="cuerpo">
             <div id="left">
                 <p><h:graphicImage url="/images/img51.jpg" class="img_l"/><h:outputText class="span_cont" value="Registro de clientes"/><br /></p>
-                <p><h:outputText value="Para darle un mejor servicio, registre sus datos. asdfafds"/></p>
+                <p><h:outputText value="Para darle un mejor servicio, registre sus datos."/></p>
                 <p><h:outputText value="&nbsp;"/></p>
                 <p><h:outputText value="&nbsp;"/></p>
                 <p><br/><br/></p>
                 <div style="height:8px"></div>
                 <h:form>
+                    <h:messages globalOnly="false" layout="list" style="color:#c00;"/>
                     <h:panelGrid>
-                        <h:outputText id="avisoNick"/>
-                        <h:outputText class="txtTexto" value="Nombre de la cuenta:"/>
-                        <h:inputText id="txtNick" class="fondo" name="txtNick"/>
-                        
-                        <h:outputText id="avisoPsswd"/>
-                        <h:outputText class="txtTexto" value="Contrase&ntilde;a:"/>
-                        <h:inputSecret id="txtPsswd1" class="fondo" name="txtPsswd1"/>
+                        <h:outputText class="txtTexto" value="Nombre de la cuenta (3 a 20 letras o n&uacute;meros):"/>
+                        <h:inputText id="txtNick" class="fondo" value="#{oRegistro.clave}" required="true"
+                                     requiredMessage="Escriba el nombre de la cuenta.">
+                            <f:validateLength minimum="3" maximum="20"/>
+                            <f:validator validatorId="modelo.ValidarUsuarioNombre"/>
+                        </h:inputText>
+
+                        <h:outputText class="txtTexto" value="Contrase&ntilde;a (6 a 12 letras o n&uacute;meros):"/>
+                        <h:inputSecret id="txtPsswd1" class="fondo" value="#{oRegistro.psswd}" required="true"
+                                       requiredMessage="Escriba la contrase&ntilde;a.">
+                            <f:validateLength minimum="6" maximum="12"/>
+                            <f:validator validatorId="modelo.ValidarUsuarioPsswd"/>
+                        </h:inputSecret>
                         <h:outputText class="txtTexto" value="Repetir contrase&ntilde;a:"/>
-                        <h:inputSecret id="txtPsswd2" class="fondo" name="txtPsswd2"/>
+                        <h:inputSecret id="txtPsswd2" class="fondo" value="#{oRegistro.psswd2}" required="true"
+                                       requiredMessage="Repita la contrase&ntilde;a."/>
 
-                        <h:outputText id="avisoNom"/>
                         <h:outputText class="txtTexto" value="Nombre:"/>
-                        <h:inputText id="txtNom" class="fondo" name="txtNom"/>
+                        <h:inputText id="txtNom" class="fondo" value="#{oRegistro.nombre}" required="true"
+                                     requiredMessage="Escriba su nombre.">
+                            <f:validateLength maximum="20"/>
+                        </h:inputText>
 
-                        <h:outputText id="avisoApP"/>
                         <h:outputText class="txtTexto" value="Apellido paterno:"/>
-                        <h:inputText id="txtApP" class="fondo" name="txtApP"/>
+                        <h:inputText id="txtApP" class="fondo" value="#{oRegistro.apellidoP}" required="true"
+                                     requiredMessage="Escriba su apellido paterno.">
+                            <f:validateLength maximum="20"/>
+                        </h:inputText>
 
-                        <h:outputText id="avisoApM"/>
                         <h:outputText class="txtTexto" value="Apellido materno:"/>
-                        <h:inputText id="txtApM" class="fondo" name="txtApM"/>
-                        
-                        <h:outputText id="avisoTel"/>
-                        <h:outputText class="txtTexto" value="Tel&eacute;fono fijo:"/>
-                        <h:inputText id="txtTel" class="fondo" name="txtTel"/>
+                        <h:inputText id="txtApM" class="fondo" value="#{oRegistro.apellidoM}" required="true"
+                                     requiredMessage="Escriba su apellido materno.">
+                            <f:validateLength maximum="20"/>
+                        </h:inputText>
 
-                        <h:outputText id="avisoCel"/>
-                        <h:outputText class="txtTexto" value="Tel&eacute;fono celular:"/>
-                        <h:inputText id="txtCel" class="fondo" name="txtCel"/>
+                        <h:outputText class="txtTexto" value="Tel&eacute;fono fijo (n&uacute;meros o guiones, m&aacute;x. 10):"/>
+                        <h:inputText id="txtTel" class="fondo" value="#{oRegistro.telefonoF}" required="true"
+                                     requiredMessage="Escriba su tel&eacute;fono fijo.">
+                            <f:validateRegex pattern="[0-9\-]{7,10}"/>
+                        </h:inputText>
 
-                        <h:outputText id="avisoCorreoE"/>
+                        <h:outputText class="txtTexto" value="Tel&eacute;fono celular (opcional):"/>
+                        <h:inputText id="txtCel" class="fondo" value="#{oRegistro.telefonoC}">
+                            <f:validateRegex pattern="([0-9\-]{7,10})?"/>
+                        </h:inputText>
+
                         <h:outputText class="txtTexto" value="Correo electr&oacute;nico:"/>
-                        <h:inputText id="txtCorreoE" class="fondo" name="txtCorreoE"/>
-                            
+                        <h:inputText id="txtCorreoE" class="fondo" value="#{oRegistro.correoE}" required="true"
+                                     requiredMessage="Escriba su correo electr&oacute;nico.">
+                            <f:validateLength maximum="60"/>
+                            <f:validateRegex pattern="[^@\s]+@[^@\s]+\.[^@\s]+"/>
+                        </h:inputText>
+
                         <f:facet name="footer">
-                            <h:commandButton class="submit2" value="Enviar" action="clienteRegistrado"
-                                             onclick="return validar(txtNick.value, txtPsswd1.value, txtPsswd2.value, txtNom.value, txtApP.value, txtApM.value, txtTel.value, txtCel.value, txtCorreoE.value);"/>
+                            <h:commandButton class="submit2" value="Enviar" action="#{oRegistro.registrar}"/>
                         </f:facet>
                     </h:panelGrid>
                 </h:form>

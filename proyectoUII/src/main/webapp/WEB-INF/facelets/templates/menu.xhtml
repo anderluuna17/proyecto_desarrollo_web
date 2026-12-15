@@ -19,6 +19,10 @@
         </c:choose>-->
         <div class="but_razd" ></div>
         <h:link value="Consultar cat&aacute;logo" outcome="consultarCatalogo"/>
+        <c:if test="${!oIdentificado.identificado}">
+            <div class="but_razd" ></div>
+            <h:link value="Registro" outcome="registrarCliente"/>
+        </c:if>
         <div class="but_razd" ></div>
         <c:choose>
             <c:when test="${ !oIdentificado.identificado}">

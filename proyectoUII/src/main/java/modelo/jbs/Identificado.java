@@ -1,34 +1,45 @@
 package modelo.jbs;
 
-import modelo.Usuario;
-import modelo.Cliente;
 import java.io.Serializable;
-import jakarta.enterprise.context.SessionScoped;
+import java.security.Principal;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.security.enterprise.SecurityContext;
+import modelo.Usuario;
+import modelo.seguridad.ConfiguracionSeguridad;
 
+/**
+ * Expone a las páginas (oIdentificado.identificado, .administrador, .cliente,
+ * .usuario.clave) la identidad y el rol que Jakarta Security tiene del usuario.
+ */
 @Named("oIdentificado")
-@SessionScoped
-public class Identificado implements Serializable{
+@RequestScoped
+public class Identificado implements Serializable {
     private static final long serialVersionUID = 1L;
-    private Usuario oUsu;
 
-    public Usuario getUsuario(){return oUsu;}
-    public void setUsuario(Usuario value){oUsu = value;}
-    
+    @Inject
+    private SecurityContext securityContext;
+
+    public Usuario getUsuario() {
+        Principal p = securityContext.getCallerPrincipal();
+        if (p == null) {
+            return null;
+        }
+        Usuario oUsu = new Usuario();
+        oUsu.setClave(p.getName());
+        return oUsu;
+    }
+
     public boolean isIdentificado() {
-        return oUsu == null?false:true;
+        return securityContext.getCallerPrincipal() != null;
     }
-    
+
     public boolean isCliente() {
-        if(oUsu != null && oUsu instanceof Cliente)
-            return true;
-        else
-            return false;
+        return securityContext.isCallerInRole(ConfiguracionSeguridad.ROL_CLIENTE);
     }
+
     public boolean isAdministrador() {
-        if(oUsu != null && !(oUsu instanceof Cliente))
-            return true;
-        else
-            return false;
+        return securityContext.isCallerInRole(ConfiguracionSeguridad.ROL_ADMIN);
     }
 }

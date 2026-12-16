@@ -2,11 +2,16 @@ package modelo.jbs;
 
 import java.io.Serializable;
 import java.sql.SQLException;
+import java.util.Map;
+import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.security.enterprise.identitystore.Pbkdf2PasswordHash;
 import modelo.Cliente;
+import modelo.seguridad.ConfiguracionSeguridad;
 
 /**
  * Bean del formulario de registro de clientes (registrarCliente.xhtml).
@@ -18,6 +23,9 @@ import modelo.Cliente;
 public class RegistroCliente implements Serializable {
     private static final long serialVersionUID = 1L;
 
+    @Inject
+    private Pbkdf2PasswordHash generadorHash;
+
     private String clave;
     private String psswd;
     private String psswd2;
@@ -27,6 +35,16 @@ public class RegistroCliente implements Serializable {
     private String telefonoF;
     private String telefonoC;
     private String correoE;
+
+    @PostConstruct
+    void iniciar() {
+        // Mismos parámetros que el IdentityStore (ConfiguracionSeguridad)
+        generadorHash.initialize(Map.of(
+                "Pbkdf2PasswordHash.Algorithm", ConfiguracionSeguridad.ALGORITMO,
+                "Pbkdf2PasswordHash.Iterations", ConfiguracionSeguridad.ITERACIONES,
+                "Pbkdf2PasswordHash.SaltSizeBytes", "32",
+                "Pbkdf2PasswordHash.KeySizeBytes", "32"));
+    }
 
     public String getClave() { return clave; }
     public void setClave(String clave) { this.clave = clave; }
@@ -62,7 +80,7 @@ public class RegistroCliente implements Serializable {
 
         Cliente oCli = new Cliente();
         oCli.setClave(clave);
-        oCli.setPsswd(psswd);
+        oCli.setPsswd(generadorHash.generate(psswd.toCharArray()));
         oCli.setNombreUsuario(nombre);
         oCli.setApellidoP(apellidoP);
         oCli.setApellidoM(apellidoM);

@@ -1,7 +1,6 @@
 package modelo;
 
 import java.io.Serializable;
-import java.util.Vector;
 
 public class Usuario implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -15,41 +14,10 @@ public class Usuario implements Serializable {
     public void setPsswd(String psswd) { this.psswd = psswd; }
     public String getPsswd() { return this.psswd; }
     
-    public boolean buscarCvePwd()throws Exception {
-        boolean bRet = false;
-        Vector<Object> rst = null;
-        String sQuery = "";
-        
-        if (this.clave == null || this.clave.equals("") ||
-            this.psswd == null || this.psswd.equals("")) {
-            throw new Exception("Usuario.buscar: error de programación, falta indicar clave o contraseña");
-	}
-	else {
-            sQuery = "select clave, psswd" +
-                    " from  usuario" +
-                    " where clave = ? and psswd = ? and tipo = 0";
-            
-            /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
-              supone que ya viene conectado*/
-            if (oAD == null){
-                try (AccesoDatos ad = new AccesoDatos()) {
-                    ad.conectar();
-                    rst = ad.ejecutarConsulta(sQuery, this.clave, this.psswd);
-                }
-            }
-            else{
-		rst = oAD.ejecutarConsulta(sQuery, this.clave, this.psswd);
-            }
-            if (rst != null && rst.size() == 1) {
-                Vector<Object> vRowTemp = (Vector)rst.elementAt(0);
-		this.clave = (String) vRowTemp.elementAt(0);
-                this.psswd = (String) vRowTemp.elementAt(1);
-                bRet = true;
-            }
-	}
-        return bRet;
-    }
-    
+    /**
+     * Da de alta un usuario administrador. La contraseña debe llegar ya con hash
+     * (ver script/HashPassword.java); la autenticación la hace Jakarta Security.
+     */
     public int insertar() throws Exception {
         int nRet = 0;
         String sQuery = "";
@@ -59,8 +27,8 @@ public class Usuario implements Serializable {
             throw new Exception("Usuario.insertar: error de programación, faltan datos");
 	}
 	else {
-            sQuery = "insert into usuario (clave, psswd, tipo)" +
-                    " values (?, ?, 0)";
+            sQuery = "insert into usuario (clave, psswd, rol)" +
+                    " values (?, ?, 'ADMIN')";
 
             /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
               supone que ya viene conectado*/

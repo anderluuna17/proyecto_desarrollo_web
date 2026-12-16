@@ -1,7 +1,5 @@
 package modelo;
 
-import java.util.Vector;
-
 public class Cliente extends Usuario {
     private String nombreUsuario;
     private String apellidoP;
@@ -25,47 +23,10 @@ public class Cliente extends Usuario {
     public String getCorreoE() { return this.correoE; }
     public void setCorreoE(String correoE) { this.correoE = correoE; }
     
-    public boolean buscarCvePwd()throws Exception {
-        boolean bRet = false;
-        Vector<Object> rst = null;
-        String sQuery = "";
-        
-        if (this.clave == null || this.clave.equals("") ||
-            this.psswd == null || this.psswd.equals("")) {
-            throw new Exception("Cliente.buscar: error de programación, falta indicar clave o contraseña");
-	}
-	else {
-            sQuery = "select clave, psswd, nombreUsuario, apellidoP, apellidoM, telefonoF, telefonoC, correoE" +
-                    " from cliente natural join usuario" +
-                    " where clave = ? and psswd = ? and tipo = 1";
-
-            /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
-              supone que ya viene conectado*/
-            if (oAD == null){
-                try (AccesoDatos ad = new AccesoDatos()) {
-                    ad.conectar();
-                    rst = ad.ejecutarConsulta(sQuery, this.clave, this.psswd);
-                }
-            }
-            else{
-		rst = oAD.ejecutarConsulta(sQuery, this.clave, this.psswd);
-            }
-            if (rst != null && rst.size() == 1) {
-                Vector<Object> vRowTemp = (Vector)rst.elementAt(0);
-		this.clave = (String) vRowTemp.elementAt(0);
-                this.psswd = (String) vRowTemp.elementAt(1);
-                this.nombreUsuario = (String) vRowTemp.elementAt(2);
-                this.apellidoP = (String) vRowTemp.elementAt(3);
-                this.apellidoM = (String) vRowTemp.elementAt(4);
-                this.telefonoF = (String) vRowTemp.elementAt(5);
-                this.telefonoC = (String) vRowTemp.elementAt(6);
-                this.correoE = (String) vRowTemp.elementAt(7);
-                bRet = true;
-            }
-	}
-        return bRet;
-    }
-    
+    /**
+     * Da de alta usuario y cliente en una transacción. La contraseña debe llegar
+     * ya con hash (el bean RegistroCliente se encarga de generarlo).
+     */
     public int insertar() throws Exception {
         int nRet = 0;
         
@@ -76,7 +37,7 @@ public class Cliente extends Usuario {
             nRet = 0;
             // Las dos altas van en una sola transacción (usuario y cliente)
             String[] sqls = {
-                "insert into usuario (clave, psswd, tipo) values (?, ?, 1)",
+                "insert into usuario (clave, psswd, rol) values (?, ?, 'CLIENTE')",
                 "insert into cliente(clave, nombreUsuario, apellidoP, apellidoM, telefonoF, telefonoC, correoE)"
                     + " values (?, ?, ?, ?, ?, ?, ?)"
             };

@@ -2,7 +2,11 @@ package modelo.jbs;
 import modelo.Articulo;
 import java.io.Serializable;
 import jakarta.enterprise.context.SessionScoped;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.security.enterprise.SecurityContext;
 
 @Named("oEdicion")
 @SessionScoped
@@ -11,10 +15,20 @@ public class EdicionArticulo implements Serializable {
     private String claveArticulo = "";
     //private String sDescOpe = "";
     private Articulo oArticulo = new Articulo();
+
+    @Inject
+    private SecurityContext securityContext;
     
     public String almacena() {
         String sRet = "consultarCatalogo";
         int nAfec = 0;
+
+        // Solo el rol ADMIN puede agregar, modificar o eliminar artículos
+        if (!securityContext.isCallerInRole("ADMIN")) {
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(
+                    FacesMessage.SEVERITY_ERROR, "No tiene permiso para esta operación.", null));
+            return null;
+        }
         
         try {
             if (this.sOpe.equals("insertar"))

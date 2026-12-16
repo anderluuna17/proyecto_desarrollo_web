@@ -86,12 +86,13 @@ Sistema operativo: Mac OS 10.3.9 en adelante',
 
 --++++++++++  ALTA DE USUARIOS  +++++++++++++++++
 
-INSERT INTO usuario(clave, psswd, tipo) VALUES ('admin', '123456', 0);
-INSERT INTO usuario(clave, psswd, tipo) VALUES ('opp026', '123456', 1);
+-- Contraseña de ambos usuarios: 123456 (guardada con hash PBKDF2)
+INSERT INTO usuario(clave, psswd, rol) VALUES ('admin', 'PBKDF2WithHmacSHA256:210000:KUEcu8LxqaKUXU1vUkSAN/DwA9qQh8QN5rGeClwh0xI=:FhaQRZBG2BtVjZexpxs7dlRn3MZME1jK8py8hwirYzs=', 'ADMIN');
+INSERT INTO usuario(clave, psswd, rol) VALUES ('opp026', 'PBKDF2WithHmacSHA256:210000:XHceMGlohYSYma8+VgU/p62iCKvVoWuUKuZbZvMUfUw=:mqNYSt+oZ3yy/Vln1ccrWKB8nkTAYyLnMacP6CyvfEk=', 'CLIENTE');
 
 --++++++++++  ALTA DE CLIENTES  +++++++++++++++++
 
-INSERT INTO cliente(clave, nombreUsuario, apellidoP, apellidoM, telefonoF, telefonoC, correoE) VALUES ('opp', 'Oscar', 'p', 'Prieto', '72-8-88-14', '72-5-33-66', 'opp@hotmail.com');
+INSERT INTO cliente(clave, nombreUsuario, apellidoP, apellidoM, telefonoF, telefonoC, correoE) VALUES ('opp026', 'Oscar', 'p', 'Prieto', '72-8-88-14', '72-5-33-66', 'opp@hotmail.com');
 
 --++++++++++  VENTA DE ARTICULOS   +++++++++++++++++
 

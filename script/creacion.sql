@@ -49,8 +49,8 @@ CREATE TABLE direccion (
 );
 CREATE TABLE usuario (
 	clave varchar(20) NOT NULL,
-	psswd varchar(12) NOT NULL,
-	tipo int2 NOT NULL,
+	psswd varchar(255) NOT NULL, -- hash PBKDF2 (ver script/HashPassword.java)
+	rol varchar(10) NOT NULL CHECK (rol IN ('ADMIN', 'CLIENTE')),
 	PRIMARY KEY (clave)
 );
 ALTER TABLE venta ADD CONSTRAINT FKventa909427 FOREIGN KEY (articuloclave) REFERENCES articulo (clave);

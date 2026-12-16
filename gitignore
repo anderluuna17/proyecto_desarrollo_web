@@ -1,0 +1,19 @@
+# Maven
+target/
+
+# NetBeans / Ant (proyecto original)
+build/
+dist/
+nbproject/private/
+
+# Restos de ejecución local
+sesiones/
+
+# Compilados
+*.class
+
+# IDEs y sistema
+.idea/
+*.iml
+.vscode/
+.DS_Store
